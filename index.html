@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICT MCQ Competition App</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700;800;900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar for question navigation */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 flex flex-col selection:bg-cyan-500 selection:text-slate-900">
+
+    <!-- --- HEADER --- -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50 px-4 py-4">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div id="header-logo" class="flex items-center gap-3 cursor-pointer select-none active:scale-95 transition-transform" title="ගුරු සහය මාදිලිය සඳහා 5 වරක් ක්ලික් කරන්න">
+                <div class="bg-gradient-to-br from-cyan-500 to-blue-600 p-2 rounded-lg text-slate-950 shadow-lg shadow-cyan-500/20">
+                    <!-- Embedded BookOpen Icon -->
+                    <svg class="w-6 h-6 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+                        ICT MCQ CHALLENGE
+                    </h1>
+                    <p class="text-xs text-slate-400 font-medium">ජාතික පාසල් තොරතුරු තාක්ෂණ තරගාවලිය</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- --- STATUS NOTIFICATION TOAST --- -->
+    <div id="status-toast" class="fixed top-20 right-4 z-50 max-w-sm hidden transition-all duration-300">
+        <div id="toast-bg" class="p-4 rounded-xl shadow-2xl border flex items-start gap-3">
+            <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+            </svg>
+            <div>
+                <p id="toast-text" class="text-sm font-bold"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- --- MAIN CONTAINER --- -->
+    <main class="flex-1 max-w-6xl w-full mx-auto p-4 md:p-6 flex flex-col justify-center items-center min-h-[500px]">
+
+        <!-- --- 1. COUNTDOWN PAGE --- -->
+        <section id="countdown-screen" class="w-full max-w-2xl text-center bg-slate-900 border border-slate-800 rounded-3xl p-8 md:p-12 shadow-2xl relative overflow-hidden hidden">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-500 to-blue-600"></div>
+            
+            <div class="inline-flex bg-cyan-950/40 border border-cyan-800 text-cyan-400 text-xs px-3 py-1.5 rounded-full font-bold uppercase tracking-widest mb-6 items-center gap-2 mx-auto">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <span>තරගයේ නිල ආරම්භක දිනය සහ වේලාව</span>
+            </div>
+            
+            <h2 class="text-2xl md:text-3xl font-extrabold text-white mb-2 leading-snug">
+                විභාගය ආරම්භ වීමට නියමිත කාලය
+            </h2>
+            <p class="text-slate-400 mb-8 max-w-lg mx-auto text-xs md:text-sm leading-relaxed">
+                නියමිත ආරම්භක වේලාව පැමිණි සැණින් විභාගය සඳහා ලියාපදිංචි වීමේ පිටුව ස්වයංක්‍රීයවම විවෘත වේ. පිටුව නැවත ලෝඩ් (Reload) කිරීමට අවශ්‍ය නොවේ.
+            </p>
+
+            <!-- Target Date Display -->
+            <div class="mb-6 text-sm text-slate-300 font-bold bg-slate-950/40 border border-slate-800/80 w-fit px-4 py-2 rounded-xl mx-auto flex items-center gap-2">
+                <span class="text-cyan-400">ආරම්භ වන වේලාව:</span>
+                <span id="target-date-display" class="font-mono text-white"></span>
+            </div>
+
+            <!-- Live Target Countdown Clock -->
+            <div class="grid grid-cols-4 gap-2 sm:gap-4 max-w-md mx-auto mb-8">
+                <div class="bg-slate-950/70 border border-slate-800/80 p-3 sm:p-4 rounded-2xl">
+                    <span id="timer-days" class="text-2xl sm:text-3xl font-mono font-black text-white">00</span>
+                    <span class="block text-[9px] text-slate-500 uppercase mt-1 font-bold">දින</span>
+                </div>
+                <div class="bg-slate-950/70 border border-slate-800/80 p-3 sm:p-4 rounded-2xl">
+                    <span id="timer-hours" class="text-2xl sm:text-3xl font-mono font-black text-white">00</span>
+                    <span class="block text-[9px] text-slate-500 uppercase mt-1 font-bold">පැය</span>
+                </div>
+                <div class="bg-slate-950/70 border border-slate-800/80 p-3 sm:p-4 rounded-2xl">
+                    <span id="timer-minutes" class="text-2xl sm:text-3xl font-mono font-black text-white">00</span>
+                    <span class="block text-[9px] text-slate-500 uppercase mt-1 font-bold">මිනිත්තු</span>
+                </div>
+                <div class="bg-slate-950/70 border border-slate-800/80 p-3 sm:p-4 rounded-2xl">
+                    <span id="timer-seconds" class="text-2xl sm:text-3xl font-mono font-black text-cyan-400">00</span>
+                    <span class="block text-[9px] text-slate-500 uppercase mt-1 font-bold">තත්පර</span>
+                </div>
+            </div>
+
+            <div class="text-xs text-slate-500 flex items-center justify-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-cyan-500 animate-ping"></span>
+                <span>සජීවී වේලාව සමමුහුර්ත වෙමින් පවතී</span>
+            </div>
+        </section>
+
+        <!-- --- 2. CANDIDATE REGISTRATION PAGE --- -->
+        <section id="register-screen" class="w-full max-w-xl bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden hidden">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-500 to-blue-600"></div>
+            
+            <div class="text-center mb-8">
+              <h2 class="text-2xl md:text-3xl font-extrabold text-white mb-2">සිසුන් ලියාපදිංචි කිරීම</h2>
+              <p class="text-slate-400 text-sm">තරගය ආරම්භ කිරීම සඳහා ඔබගේ තොරතුරු නිවැරදිව ඇතුලත් කරන්න.</p>
+            </div>
+
+            <form id="register-form" class="space-y-5">
+              <div>
+                <label class="block text-slate-300 font-semibold text-sm mb-2 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                    ශිෂ්‍ය දර්ශක අංකය (Index Number)
+                </label>
+                <input 
+                  type="text" 
+                  id="reg-index"
+                  required
+                  placeholder="උදා: ICT-2026-045"
+                  class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all font-mono"
+                />
+              </div>
+
+              <div>
+                <label class="block text-slate-300 font-semibold text-sm mb-2 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                    සම්පූර්ණ නම (Full Name)
+                </label>
+                <input 
+                  type="text" 
+                  id="reg-name"
+                  required
+                  placeholder="ඔබේ නම මෙතැන ලියන්න"
+                  class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all"
+                />
+              </div>
+
+              <div>
+                <label class="block text-slate-300 font-semibold text-sm mb-2 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                    පාසල (School)
+                </label>
+                <input 
+                  type="text" 
+                  id="reg-school"
+                  required
+                  placeholder="පාසලේ නම ඇතුලත් කරන්න"
+                  class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all"
+                />
+              </div>
+
+              <div>
+                <label class="block text-slate-300 font-semibold text-sm mb-2 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"></path></svg>
+                    ශ්‍රේණිය (Grade)
+                </label>
+                <select 
+                  id="reg-grade"
+                  required
+                  class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all"
+                >
+                  <option value="">ශ්‍රේණිය තෝරන්න</option>
+                  <option value="10">10 ශ්‍රේණිය</option>
+                  <option value="11">11 ශ්‍රේණිය</option>
+                  <option value="12">12 ශ්‍රේණිය (A/L)</option>
+                  <option value="13">13 ශ්‍රේණිය (A/L)</option>
+                </select>
+              </div>
+
+              <button 
+                type="submit"
+                class="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold py-3.5 rounded-xl transition-all shadow-lg shadow-cyan-500/20 flex items-center justify-center gap-2 mt-4 text-base"
+              >
+                <span>තරගය ආරම්භ කරන්න</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+              </button>
+            </form>
+        </section>
+        
+        <!-- --- 3. EXAM QUIZ INTERFACE --- -->
+        <section id="quiz-screen" class="w-full grid grid-cols-1 lg:grid-cols-4 gap-6 items-start hidden">
+            
+            <!-- Left Panel (Questions & Header Metadata) -->
+            <div class="lg:col-span-3 flex flex-col gap-4">
+              
+              <!-- Info metadata block -->
+              <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap justify-between items-center gap-4">
+                <div class="flex items-center gap-3">
+                  <div class="bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800">
+                    <span class="text-xs text-slate-400">අපේක්ෂකයා:</span>
+                    <p id="student-name-display" class="text-sm font-bold text-white max-w-[150px] truncate"></p>
+                  </div>
+                  <div class="bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800">
+                    <span class="text-xs text-slate-400">විභාග අංකය:</span>
+                    <p id="student-index-display" class="text-sm font-bold text-cyan-400 font-mono"></p>
+                  </div>
+                </div>
+
+                <div class="flex-1 min-w-[150px] max-w-xs hidden sm:block">
+                  <div class="flex justify-between text-xs text-slate-400 mb-1">
+                    <span>ප්‍රගතිය (Progress)</span>
+                    <span id="progress-numerical">0/40</span>
+                  </div>
+                  <div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-800">
+                    <div id="progress-bar-fill" class="bg-gradient-to-r from-cyan-500 to-blue-500 h-full transition-all duration-300" style="width: 0%;"></div>
+                  </div>
+                </div>
+
+                <div id="quiz-timer" class="flex items-center gap-2 px-4 py-2 rounded-xl border bg-slate-950 border-slate-800 text-cyan-400">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                  <span id="quiz-timer-string" class="font-mono font-black text-lg">40:00</span>
+                </div>
+              </div>
+
+              <!-- Main Interactive Question Presentation Box -->
+              <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-xl relative min-h-[380px] flex flex-col justify-between">
+                <div>
+                  <div class="flex justify-between items-center mb-4">
+                    <span id="question-header-idx" class="bg-slate-950 text-slate-400 border border-slate-800 text-xs px-3 py-1.5 rounded-lg font-bold">
+                      ප්‍රශ්නය 1 / 40
+                    </span>
+                    <span id="visual-indicator" class="text-xs text-slate-500 flex items-center gap-1.5 font-semibold"></span>
+                  </div>
+
+                  <h3 id="question-text" class="text-lg md:text-xl font-bold text-white mb-4 leading-relaxed">
+                    ප්‍රශ්න විස්තරය පැමිණේ...
+                  </h3>
+
+                  <!-- Visual SVG Container -->
+                  <div id="visual-container" class="my-5 hidden"></div>
+
+                  <!-- Options List -->
+                  <div id="options-container" class="space-y-3 mt-4"></div>
+                </div>
+
+                <!-- Navigation Elements -->
+                <div class="flex justify-between items-center gap-4 mt-8 pt-6 border-t border-slate-800/60">
+                  <button id="btn-back" class="flex items-center gap-1 bg-slate-950 hover:bg-slate-800 disabled:opacity-40 text-slate-300 disabled:hover:bg-slate-950 px-4 py-2.5 rounded-xl border border-slate-800 transition-all font-semibold">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    <span>පෙර ප්‍රශ්නය (Back)</span>
+                  </button>
+
+                  <button id="btn-clear" class="text-xs text-rose-400 hover:text-rose-300 font-bold transition-all hidden">
+                    පිළිතුර ඉවත් කරන්න (Clear)
+                  </button>
+
+                  <button id="btn-next" class="flex items-center gap-1 bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-4 py-2.5 rounded-xl font-bold transition-all shadow-lg shadow-cyan-500/10">
+                    <span>මීළඟ ප්‍රශ්නය (Next)</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                  </button>
+
+                  <button id="btn-submit" class="flex items-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 px-6 py-2.5 rounded-xl font-extrabold transition-all shadow-lg shadow-emerald-500/20 hidden">
+                    <span id="submit-btn-text">අවසන් කරන්න (Submit)</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Right Panel Map (Questions grid map) -->
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl">
+              <h4 class="text-white font-bold text-sm mb-4 border-b border-slate-800 pb-2">ප්‍රශ්න පත්‍රයේ සැකැස්ම</h4>
+              
+              <div id="grid-map" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2 max-h-[350px] overflow-y-auto pr-1 custom-scrollbar"></div>
+
+              <div class="mt-6 pt-4 border-t border-slate-800 space-y-2 text-xs">
+                <div class="flex items-center gap-2 text-slate-400">
+                  <span class="w-3 h-3 bg-cyan-500 rounded"></span>
+                  <span>වත්මන් ප්‍රශ්නය (Current)</span>
+                </div>
+                <div class="flex items-center gap-2 text-slate-400">
+                  <span class="w-3 h-3 bg-cyan-950/50 border border-cyan-800 rounded"></span>
+                  <span>පිළිතුරු සපයා ඇත (Answered)</span>
+                </div>
+                <div class="flex items-center gap-2 text-slate-400">
+                  <span class="w-3 h-3 bg-slate-950 border border-slate-800 rounded"></span>
+                  <span>පිළිතුරු සපයා නැත (Unanswered)</span>
+                </div>
+              </div>
+            </div>
+
+        </section>
+
+        <!-- --- 4. SUCCESS SUBMITTED SCREEN --- -->
+        <section id="submitted-screen" class="w-full max-w-xl text-center bg-slate-900 border border-slate-800 rounded-3xl p-8 md:p-12 shadow-2xl relative overflow-hidden hidden">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 to-teal-500"></div>
+            
+            <div class="mx-auto bg-emerald-950/50 border border-emerald-500 text-emerald-400 p-4 rounded-full w-20 h-20 flex items-center justify-center mb-8 shadow-lg shadow-emerald-500/10">
+                <svg class="w-11 h-11 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+
+            <h2 class="text-2xl md:text-3xl font-black text-white mb-3">තරගය සාර්ථකව අවසන් කලා!</h2>
+            <p class="text-slate-400 mb-6 text-sm md:text-base leading-relaxed">
+              ඔබගේ පිළිතුරු පත්‍රය සහ ලියාපදිංචි දත්ත සාර්ථකව ඔබගේ Google Sheet එක වෙත සහ අපගේ දත්ත ගබඩාව වෙත යොමු කරන ලදී.
+            </p>
+
+            <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-6 max-w-sm mx-auto mb-8 text-left space-y-3 font-medium">
+              <div class="flex justify-between border-b border-slate-800/80 pb-2">
+                <span class="text-slate-400 text-xs">අයදුම්කරු:</span>
+                <span id="final-name" class="text-white text-sm font-bold"></span>
+              </div>
+              <div class="flex justify-between border-b border-slate-800/80 pb-2">
+                <span class="text-slate-400 text-xs">දර්ශක අංකය:</span>
+                <span id="final-index" class="text-cyan-400 text-sm font-mono font-bold"></span>
+              </div>
+              <div class="flex justify-between border-b border-slate-800/80 pb-2">
+                <span class="text-slate-400 text-xs">පාසල:</span>
+                <span id="final-school" class="text-white text-sm font-bold truncate max-w-[200px]"></span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400 text-xs">ලබාගත් මුළු ලකුණු:</span>
+                <span id="final-score" class="text-emerald-400 text-sm font-bold"></span>
+              </div>
+            </div>
+
+            <button id="btn-restart" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-6 py-2.5 rounded-xl transition-all">
+              නව තරගකරුවෙක් ඇතුලත් කරන්න
+            </button>
+        </section>
+
+    </main>
+
+    <!-- --- HIDDEN TEACHER BYPASS MODAL --- -->
+    <div id="bypass-modal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 max-w-sm w-full shadow-2xl relative animate-in fade-in duration-200">
+            <h3 class="text-lg font-bold text-white mb-2 flex items-center gap-2">
+                <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                <span>ගුරු සහය මාදිලිය (Bypass)</span>
+            </h3>
+            <p class="text-slate-400 text-xs mb-4">තරගයට පෙර ප්‍රශ්න පත්‍රය පරික්ෂා කිරීම සඳහා රහස් මුරපදය ඇතුළත් කරන්න.</p>
+            
+            <form id="bypass-form" class="space-y-4">
+              <input 
+                type="password" 
+                id="bypass-password-input"
+                placeholder="පරිපාලක මුරපදය ඇතුලත් කරන්න"
+                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-slate-100 placeholder-slate-700 focus:outline-none focus:border-cyan-500 font-mono text-sm"
+              />
+              
+              <div class="flex gap-3 justify-end">
+                <button type="button" id="btn-close-bypass" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-xl text-xs font-semibold">
+                  අවලංගු කරන්න
+                </button>
+                <button type="submit" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-4 py-2 rounded-xl text-xs font-bold">
+                  ඇතුල් වන්න
+                </button>
+              </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- --- FOOTER --- -->
+    <footer class="border-t border-slate-900 bg-slate-950 py-6 px-4">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+            <p>© 2026 ICT MCQ Competition Platform. All Rights Reserved.</p>
+            <div class="flex gap-4">
+                <span>Powered by Gemini & Google Sheets</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- --- CORE APPLICATION LOGIC --- -->
+    <script>
+        // ==========================================
+        // ⚙️ ඔබගේ ප්‍රධාන සැකසුම් (CONFIGURATIONS)
+        // ==========================================
+        const TARGET_EXAM_DATE = "2026-01-01T08:00:00"; 
+        const GOOGLE_SHEETS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzXYMphxH64JQKkVogpQauIMSffn9xYDShrIDoSsbfjh2e_sN625BevwZiVgp1oJ6e4/exec";
+        const BYPASS_PASSWORD = "admin123"; 
+
+        // --- 40 ICT MCQ QUESTIONS DATA ---
+        const questionsList = [
+            { id: 1, question: "පරිගණකයක දත්ත තාවකාලිකව රඳවා තබා ගන්නා ප්‍රධාන මතකය කුමක්ද?", options: ["ප්‍රධාන මතකය (RAM)", "දෘඪ තැටිය (HDD)", "සංයුක්ත තැටිය (CD)", "රොම් මතකය (ROM)"], correctIndex: 0 },
+            { id: 2, question: "පහත සඳහන් ද්විමය (Binary) සංඛ්‍යාවේ දශමක අගය සොයන්න: 1011", options: ["9", "11", "13", "15"], correctIndex: 1 },
+            { id: 3, question: "පරිගණක ජාලකරණයේදී IP යන්නෙන් අදහස් කරන්නේ කුමක්ද?", options: ["Internet Provider", "Information Protocol", "Internet Protocol", "Instant Port"], correctIndex: 2 },
+            { id: 4, question: "HTML ලේඛනයක නව පේළියක් (Line Break) ලබා ගැනීමට භාවිතා කරන ටැගය (Tag) කුමක්ද?", options: ["<lb>", "<break>", "<p>", "<br>"], correctIndex: 3 },
+            { id: 5, question: "පහත දැක්වෙන ද්වාර (Logic Gate) අතුරින් XOR ද්වාරය හඳුනාගන්නා නිවැරදි ප්‍රකාශනය කුමක්ද?", options: ["A + B", "A . B", "A ⊕ B", "A'"], correctIndex: 2, imageType: "xor_gate" },
+            { id: 6, question: "පද්ධති මෘදුකාංගයක් (System Software) සඳහා උදාහරණයක් නොවන්නේ කුමක්ද?", options: ["Windows 11", "Linux", "MS Word", "Android"], correctIndex: 2 },
+            { id: 7, question: "ඊමේල් (Email) ලිපිනයක අඩංගු විය යුතු අනිවාර්ය සංකේතය කුමක්ද?", options: ["#", "@", "$", "&"], correctIndex: 1 },
+            { id: 8, question: "පරිගණකයේ වේගය මනිනු ලබන පොදු ඒකකය කුමක්ද?", options: ["Bytes", "Hertz (Hz)", "Bits per second", "Pixels"], correctIndex: 1 },
+            { id: 9, question: "පරිගණක දත්ත ගබඩා කිරීමේ කුඩාම ඒකකය කුමක්ද?", options: ["Byte", "Bit", "Kilobyte", "Nibble"], correctIndex: 1 },
+            { id: 10, question: "අන්තර්ජාලය ඔස්සේ වෙබ් පිටු නැරඹීම සඳහා භාවිතා කරන මෘදුකාංගය හඳුන්වන්නේ?", options: ["Search Engine", "Web Browser", "Social Media", "Operating System"], correctIndex: 1 },
+            { id: 11, question: "පහත සඳහන් දෑ අතුරින් ආදාන උපාංගයක් (Input Device) පමණක් වන්නේ කුමක්ද?", options: ["මුද්‍රණ යන්ත්‍රය (Printer)", "මොනිටරය (Monitor)", "ස්කෑනරය (Scanner)", "ප්‍රක්ෂේපකය (Projector)"], correctIndex: 2 },
+            { id: 12, question: "පළමු පරම්පරාවේ පරිගණක සඳහා භාවිතා කරන ලද ප්‍රධාන තාක්ෂණික උපාංගය කුමක්ද?", options: ["ට්‍රාන්සිස්ටර (Transistors)", "රික්තක නල (Vacuum Tubes)", "සමකලිත පරිපථ (IC)", "ක්ෂුද්‍ර සකසන (Microprocessors)"], correctIndex: 1 },
+            { id: 13, question: "පරිගණකයේ මොළය ලෙස හඳුන්වනු ලබන උපාංගය කුමක්ද?", options: ["RAM", "Hard Disk", "CPU", "Motherboard"], correctIndex: 2 },
+            { id: 14, question: "URL යන්නෙහි සම්පූර්ණ නම කුමක්ද?", options: ["Uniform Resource Locator", "Universal Resource Link", "United Radio Link", "User Response Locator"], correctIndex: 0 },
+            { id: 15, question: "පහත දැක්වෙන ද්විමය සංඛ්‍යා දෙකෙහි එකතුව සොයන්න: 101 + 011", options: ["1000", "110", "100", "111"], correctIndex: 0 },
+            { id: 16, question: "ලෝක ව්‍යාප්ත වෙබ් අඩවිය (WWW) සොයා ගන්නා ලද්දේ කා විසින්ද?", options: ["Bill Gates", "Tim Berners-Lee", "Steve Jobs", "Alan Turing"], correctIndex: 1 },
+            { id: 17, question: "පයිතන් (Python) ක්‍රමලේඛන භාෂාවේ ප්‍රදර්ශනය කිරීම (Output) සඳහා භාවිතා කරන විධානය කුමක්ද?", options: ["echo", "printf", "write", "print"], correctIndex: 3 },
+            { id: 18, question: "පහත සඳහන් දෑ අතුරින් වඩාත්ම වේගවත් මතකය කුමක්ද?", options: ["RAM", "Cache Memory", "Hard Disk", "ROM"], correctIndex: 1 },
+            { id: 19, question: "පරිගණකයක BIOS මෘදුකාංගය ගබඩා කර ඇත්තේ කුමන මතකයකද?", options: ["RAM", "ROM", "Hard Disk", "Flash Drive"], correctIndex: 1 },
+            { id: 20, question: "OSI ආදර්ශනයේ (OSI Model) ස්ථර (Layers) කීයක් පවතීද?", options: ["5", "6", "7", "8"], correctIndex: 2 },
+            { id: 21, question: "LAN යන්නෙන් කෙටි කර දක්වන්නේ කුමක්ද?", options: ["Local Area Network", "Large Area Network", "Link Access Node", "Logical Area Network"], correctIndex: 0 },
+            { id: 22, question: "SQL යන්නෙහි සම්පූර්ණ අදහස කුමක්ද?", options: ["Standard Query Language", "Structured Query Language", "System Query Logic", "Simple Queue List"], correctIndex: 1 },
+            { id: 23, question: "ප්‍රවාහ සටහන් වල (Flowcharts) කොන්දේසියක් හෝ තීරණයක් (Decision) සංකේතවත් කිරීමට භාවිතා කරන ජ්‍යාමිතික හැඩතලය කුමක්ද?", options: ["සෘජුකෝණාස්‍රය (Rectangle)", "රොම්බසය (Diamond)", "දිගටි රවුම (Oval)", "පැරලලෝග්‍රෑම් (Parallelogram)"], correctIndex: 1, imageType: "flowchart_decision" },
+            { id: 24, question: "ද්විමය සංඛ්‍යා පද්ධතියේ පදනම (Base) කුමක්ද?", options: ["1", "2", "8", "10"], correctIndex: 1 },
+            { id: 25, question: "පහත සඳහන් දෑ අතුරින් පරිගණක වෛරස් වර්ගයක් නොවන්නේ කුමක්ද?", options: ["Trojan Horse", "Worm", "Spyware", "Firewall"], correctIndex: 3 },
+            { id: 26, question: "පරිගණක ජාලයක IP ලිපින ස්වයංක්‍රීයව ලබා දීමට භාවිතා කරන ප්‍රොටෝකෝලය කුමක්ද?", options: ["DNS", "DHCP", "FTP", "HTTP"], correctIndex: 1 },
+            { id: 27, question: "පරිගණක දෘඪාංග හා පරිශීලකයා අතර සම්බන්ධීකරණය පවත්වන ප්‍රධාන මෘදුකාංගය කුමක්ද?", options: ["වෙබ් බ්‍රවුසරය", "මෙහෙයුම් පද්ධතිය (OS)", "වීඩියෝ ප්ලේයර්", "ප්‍රතිවෛරස් මෘදුකාංග"], correctIndex: 1 },
+            { id: 28, question: "පහත සඳහන් දෘඪාංග උපාංග අතුරින් පරිගණකයේ මව් පුවරුවට (Motherboard) සෘජුවම සම්බන්ධ නොවන උපාංගය කුමක්ද?", options: ["CPU", "RAM", "ප්‍රකාශ මූසිකය (Optical Mouse)", "ග්‍රැෆික් කාඩ්පත"], correctIndex: 2 },
+            { id: 29, question: "CSS යන්න භාවිතා කරන්නේ කුමක් සඳහාද?", options: ["දත්ත සමුදායන් හැසිරවීමට", "වෙබ් පිටුවල පෙනුම සහ මෝස්තර හැඩගැන්වීමට", "ක්‍රමලේඛන තර්ක සැකසීමට", "ජාල සම්බන්ධතා පාලනයට"], correctIndex: 1 },
+            { id: 30, question: "ද්විමය අගය 100 හි 2 අනුපූරක (2's Complement) අගය කුමක්ද?", options: ["100", "011", "101", "001"], correctIndex: 0 },
+            { id: 31, question: "කිලෝබයිට් 1ක් (1 KB) සඳහා නිවැරදි බයිට් ප්‍රමාණය කුමක්ද?", options: ["1000 Bytes", "1024 Bytes", "1048 Bytes", "512 Bytes"], correctIndex: 1 },
+            { id: 32, question: "සන්නිවේදනයේදී තොරතුරු සම්ප්‍රේෂණය වන දිශාවන් අනුව, රූපවාහිනී විකාශනයක් අයත් වන්නේ කුමන ක්‍රමයටද?", options: ["Simplex", "Half Duplex", "Full Duplex", "Multiplex"], correctIndex: 0 },
+            { id: 33, question: "පහත සඳහන් ප්‍රකාශන අතුරින් නිවැරදි HTML සම්බන්ධකයක් (Link) සාදන ආකාරය කුමක්ද?", options: ["<a>http://google.com</a>", "<a href='http://google.com'>Google</a>", "<link src='http://google.com'>Google</link>", "<a url='http://google.com'>Google</a>"], correctIndex: 1 },
+            { id: 34, question: "පරිගණක ක්‍රමලේඛනයක පවතින දෝෂ (Errors) හැඳින්වීම සඳහා භාවිතා කරන පොදු නම කුමක්ද?", options: ["Insects", "Bugs", "Glitch", "Cracks"], correctIndex: 1 },
+            { id: 35, question: "ද්විමය සංඛ්‍යා 1010 සදහා සමකාලීන ෂඩ්දශමක (Hexadecimal) අගය කුමක්ද?", options: ["A", "B", "C", "D"], correctIndex: 0 },
+            { id: 36, question: "පහත සඳහන් දෑ අතුරින් විවෘත කේත මෙහෙයුම් පද්ධතියක් (Open Source OS) වන්නේ කුමක්ද?", options: ["Windows 10", "macOS", "Linux (Ubuntu)", "iOS"], correctIndex: 2 },
+            { id: 37, question: "MS Excel හි සෙල් එකක සූත්‍රයක් (Formula) ආරම්භ කිරීමට අනිවාර්යයෙන්ම යෙදිය යුතු සංකේතය කුමක්ද?", options: ["+", "@", "=", "$"], correctIndex: 2 },
+            { id: 38, question: "DNS යන්නෙහි සම්පූර්ණ නම කුමක්ද?", options: ["Domain Name System", "Data Network Service", "Direct Node Server", "Digital Network System"], correctIndex: 0 },
+            { id: 39, question: "මධ්‍යම හබ් (Hub) හෝ ස්විච් (Switch) උපාංගයක් වටා අනෙකුත් සියලුම උපාංග සම්බන්ධ වන පරිගණක ජාල ස්ථලකය (Topology) කුමක්ද?", options: ["Ring Topology", "Star Topology", "Bus Topology", "Mesh Topology"], correctIndex: 1, imageType: "star_topology" },
+            { id: 40, question: "පහත සඳහන් ප්‍රකාශන අතුරින් නොබැඳි (Offline) දත්ත ගබඩා මාධ්‍යයක් වන්නේ කුමක්ද?", options: ["Cloud Storage", "Google Drive", "බාහිර දෘඪ තැටිය (External HDD)", "OneDrive"], correctIndex: 2 }
+        ];
+
+        // --- RUNTIME STATES ---
+        let studentDetails = { indexNumber: '', name: '', school: '', grade: '' };
+        let answers = {};
+        let currentQuestionIndex = 0;
+        let quizTimeLeft = 3600; // 60 minutes in seconds
+        let quizTimerInterval = null;
+        let targetCountdownInterval = null;
+        let isSubmitting = false;
+        let bypassClickCount = 0;
+        let appInitialized = false;
+
+        // --- DOM ELEMENTS ---
+        let screens = {};
+        let toast = {};
+
+        // --- EMERGENCY GLOBAL ERROR RECOVERY ---
+        window.onerror = function(message, source, lineno, colno, error) {
+            console.error("Fail-safe activated: Global error captured: ", message);
+            // Force landing on registration screen as safety backup
+            const regScreen = document.getElementById('register-screen');
+            const countdownScreen = document.getElementById('countdown-screen');
+            if (regScreen) regScreen.classList.remove('hidden');
+            if (countdownScreen) countdownScreen.classList.add('hidden');
+            return true;
+        };
+
+        // --- UTILITIES ---
+        function setScreen(screenName) {
+            if (Object.keys(screens).length === 0) return;
+            Object.keys(screens).forEach(key => {
+                if (!screens[key]) return;
+                if (key === screenName) {
+                    screens[key].classList.remove('hidden');
+                } else {
+                    screens[key].classList.add('hidden');
+                }
+            });
+        }
+
+        function showStatus(msg, type = "info") {
+            if (!toast.text || !toast.container || !toast.bg) return;
+            toast.text.textContent = msg;
+            toast.container.classList.remove('hidden');
+            
+            // Apply status classes
+            toast.bg.className = "p-4 rounded-xl shadow-2xl border flex items-start gap-3 ";
+            if (type === 'success') {
+                toast.bg.classList.add('bg-emerald-950/90', 'border-emerald-500', 'text-emerald-200');
+            } else if (type === 'error') {
+                toast.bg.classList.add('bg-rose-950/90', 'border-rose-500', 'text-rose-200');
+            } else {
+                toast.bg.classList.add('bg-amber-950/90', 'border-amber-500', 'text-amber-200');
+            }
+
+            // Hide Toast automatically
+            setTimeout(() => {
+                if (toast.container) toast.container.classList.add('hidden');
+            }, 5000);
+        }
+
+        function playTone() {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    const audioCtx = new AudioContextClass();
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.frequency.setValueAtTime(620, audioCtx.currentTime); 
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.5);
+                }
+            } catch (e) {
+                console.log("Audio block: context not initiated via tactile gesture.");
+            }
+        }
+
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // --- CUSTOM ROBUST DATE PARSER (Failsafe for mobile/Safari) ---
+        function parseTargetDate(dateStr) {
+            let t = Date.parse(dateStr);
+            if (!isNaN(t)) return new Date(t);
+            try {
+                const parts = dateStr.split('T');
+                const dateParts = parts[0].split('-');
+                const timeParts = parts[1].split(':');
+                return new Date(
+                    parseInt(dateParts[0]),
+                    parseInt(dateParts[1]) - 1,
+                    parseInt(dateParts[2]),
+                    parseInt(timeParts[0]),
+                    parseInt(timeParts[1]),
+                    parseInt(timeParts[2] || '0')
+                );
+            } catch (e) {
+                return new Date();
+            }
+        }
+
+        // --- INITIAL SETUP ---
+        function initApp() {
+            if (appInitialized) return;
+            
+            try {
+                // Populate DOM references dynamically
+                screens = {
+                    countdown: document.getElementById('countdown-screen'),
+                    register: document.getElementById('register-screen'),
+                    quiz: document.getElementById('quiz-screen'),
+                    submitted: document.getElementById('submitted-screen')
+                };
+
+                toast = {
+                    container: document.getElementById('status-toast'),
+                    bg: document.getElementById('toast-bg'),
+                    text: document.getElementById('toast-text')
+                };
+
+                // Safety Check: If DOM elements are still not fully parsed, wait and retry.
+                if (!screens.countdown || !screens.register || !screens.quiz || !screens.submitted) {
+                    setTimeout(initApp, 50);
+                    return;
+                }
+
+                appInitialized = true;
+
+                const targetDate = parseTargetDate(TARGET_EXAM_DATE);
+                const now = new Date();
+
+                const isTargetInvalid = isNaN(targetDate.getTime());
+
+                // Check if the current time has already passed the target date
+                if (isTargetInvalid || now >= targetDate) {
+                    // Open immediately
+                    setScreen('register');
+                } else {
+                    // Otherwise run countdown
+                    setScreen('countdown');
+                    
+                    let dateString = "2026/06/13";
+                    let timeString = "10:15 AM";
+                    try {
+                        dateString = targetDate.toLocaleDateString('si-LK');
+                        timeString = targetDate.toLocaleTimeString('si-LK', { hour: '2-digit', minute: '2-digit' });
+                    } catch (e) {
+                        dateString = targetDate.toDateString();
+                        timeString = targetDate.toTimeString().substring(0, 5);
+                    }
+
+                    const targetDisplay = document.getElementById('target-date-display');
+                    if (targetDisplay) targetDisplay.textContent = dateString + " - " + timeString;
+
+                    runTargetCountdown();
+                    targetCountdownInterval = setInterval(runTargetCountdown, 1000);
+                }
+
+                // Hook Event Listeners
+                setupEventListeners();
+                
+            } catch (err) {
+                console.error("Initialization error, falling back to emergency mode:", err);
+                // Emergency recovery: force register screen visible
+                const regScreen = document.getElementById('register-screen');
+                if (regScreen) regScreen.classList.remove('hidden');
+                const condScreen = document.getElementById('countdown-screen');
+                if (condScreen) condScreen.classList.add('hidden');
+            }
+        }
+
+        // Trigger safe loader
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+
+        function runTargetCountdown() {
+            const targetTime = parseTargetDate(TARGET_EXAM_DATE).getTime();
+            const now = new Date().getTime();
+            const difference = targetTime - now;
+
+            if (difference <= 0) {
+                if (targetCountdownInterval) clearInterval(targetCountdownInterval);
+                playTone();
+                setScreen('register');
+            } else {
+                const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+                const dEl = document.getElementById('timer-days');
+                const hEl = document.getElementById('timer-hours');
+                const mEl = document.getElementById('timer-minutes');
+                const sEl = document.getElementById('timer-seconds');
+
+                if (dEl) dEl.textContent = days.toString().padStart(2, '0');
+                if (hEl) hEl.textContent = hours.toString().padStart(2, '0');
+                if (mEl) mEl.textContent = minutes.toString().padStart(2, '0');
+                if (sEl) sEl.textContent = seconds.toString().padStart(2, '0');
+            }
+        }
+
+        // --- CONTROLLERS & EVENT HANDLERS ---
+        function setupEventListeners() {
+            // Hidden Bypass Logic
+            const logo = document.getElementById('header-logo');
+            if (logo) {
+                logo.addEventListener('click', () => {
+                    bypassClickCount++;
+                    if (bypassClickCount >= 5) {
+                        bypassClickCount = 0;
+                        const modal = document.getElementById('bypass-modal');
+                        if (modal) modal.classList.remove('hidden');
+                    }
+                });
+            }
+
+            const closeBypass = document.getElementById('btn-close-bypass');
+            if (closeBypass) {
+                closeBypass.addEventListener('click', () => {
+                    const modal = document.getElementById('bypass-modal');
+                    if (modal) modal.classList.add('hidden');
+                    const pwdInput = document.getElementById('bypass-password-input');
+                    if (pwdInput) pwdInput.value = '';
+                });
+            }
+
+            const bypassForm = document.getElementById('bypass-form');
+            if (bypassForm) {
+                bypassForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const pwdInput = document.getElementById('bypass-password-input');
+                    const pwd = pwdInput ? pwdInput.value : '';
+                    if (pwd === BYPASS_PASSWORD) {
+                        const modal = document.getElementById('bypass-modal');
+                        if (modal) modal.classList.add('hidden');
+                        setScreen('register');
+                        showStatus("පරිපාලක පරීක්ෂණ ක්‍රමය සක්‍රියයි (Teacher Preview Mode)", "success");
+                    } else {
+                        showStatus("වැරදි මුරපදයක්!", "error");
+                    }
+                    if (pwdInput) pwdInput.value = '';
+                });
+            }
+
+            // Registration Form Submission
+            const regForm = document.getElementById('register-form');
+            if (regForm) {
+                regForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const idxInput = document.getElementById('reg-index');
+                    const nameInput = document.getElementById('reg-name');
+                    const schoolInput = document.getElementById('reg-school');
+                    const gradeInput = document.getElementById('reg-grade');
+
+                    studentDetails.indexNumber = idxInput ? idxInput.value.trim() : '';
+                    studentDetails.name = nameInput ? nameInput.value.trim() : '';
+                    studentDetails.school = schoolInput ? schoolInput.value.trim() : '';
+                    studentDetails.grade = gradeInput ? gradeInput.value : '';
+
+                    if (!studentDetails.indexNumber || !studentDetails.name || !studentDetails.school || !studentDetails.grade) {
+                        showStatus("කරුණාකර සියලුම විස්තර නිවැරදිව ඇතුලත් කරන්න.", "error");
+                        return;
+                    }
+
+                    // Update UI Header details
+                    const sNameDisp = document.getElementById('student-name-display');
+                    const sIdxDisp = document.getElementById('student-index-display');
+                    if (sNameDisp) sNameDisp.textContent = studentDetails.name;
+                    if (sIdxDisp) sIdxDisp.textContent = studentDetails.indexNumber;
+
+                    // Open Quiz Screen
+                    setScreen('quiz');
+                    startQuizTimer();
+                    renderQuestion();
+                    renderGridMap();
+                });
+            }
+
+            // Quiz Navigation buttons
+            const btnBack = document.getElementById('btn-back');
+            if (btnBack) {
+                btnBack.addEventListener('click', () => {
+                    if (currentQuestionIndex > 0) {
+                        currentQuestionIndex--;
+                        renderQuestion();
+                    }
+                });
+            }
+
+            const btnNext = document.getElementById('btn-next');
+            if (btnNext) {
+                btnNext.addEventListener('click', () => {
+                    if (currentQuestionIndex < questionsList.length - 1) {
+                        currentQuestionIndex++;
+                        renderQuestion();
+                    }
+                });
+            }
+
+            const btnClear = document.getElementById('btn-clear');
+            if (btnClear) {
+                btnClear.addEventListener('click', () => {
+                    const currentQuestion = questionsList[currentQuestionIndex];
+                    delete answers[currentQuestion.id];
+                    renderQuestion();
+                    renderGridMap();
+                    updateProgress();
+                });
+            }
+
+            const btnSubmit = document.getElementById('btn-submit');
+            if (btnSubmit) {
+                btnSubmit.addEventListener('click', () => {
+                    handleFinalSubmit();
+                });
+            }
+
+            // Success screen restart button
+            const btnRestart = document.getElementById('btn-restart');
+            if (btnRestart) {
+                btnRestart.addEventListener('click', () => {
+                    answers = {};
+                    currentQuestionIndex = 0;
+                    quizTimeLeft = 3600;
+                    studentDetails = { indexNumber: '', name: '', school: '', grade: '' };
+                    const regF = document.getElementById('register-form');
+                    if (regF) regF.reset();
+                    setScreen('countdown');
+                    runTargetCountdown();
+                    targetCountdownInterval = setInterval(runTargetCountdown, 1000);
+                });
+            }
+        }
+
+        // --- EXAM TIMERS ---
+        function startQuizTimer() {
+            if (quizTimerInterval) clearInterval(quizTimerInterval);
+            const timerStr = document.getElementById('quiz-timer-string');
+            if (timerStr) timerStr.textContent = formatTime(quizTimeLeft);
+            
+            quizTimerInterval = setInterval(() => {
+                quizTimeLeft--;
+                if (quizTimeLeft <= 0) {
+                    clearInterval(quizTimerInterval);
+                    handleAutoSubmit();
+                } else {
+                    if (timerStr) timerStr.textContent = formatTime(quizTimeLeft);
+                    
+                    // Visual state indicator for warning
+                    const timerBox = document.getElementById('quiz-timer');
+                    if (timerBox) {
+                        if (quizTimeLeft < 300) {
+                            timerBox.className = "flex items-center gap-2 px-4 py-2 rounded-xl border bg-rose-950/40 border-rose-500 text-rose-400 animate-pulse";
+                        } else {
+                            timerBox.className = "flex items-center gap-2 px-4 py-2 rounded-xl border bg-slate-950 border-slate-800 text-cyan-400";
+                        }
+                    }
+                }
+            }, 1000);
+        }
+
+        // --- QUESTION RENDERERS ---
+        function renderQuestion() {
+            const currentQuestion = questionsList[currentQuestionIndex];
+            
+            // Header counters
+            const qHeader = document.getElementById('question-header-idx');
+            const qText = document.getElementById('question-text');
+            if (qHeader) qHeader.textContent = `ප්‍රශ්නය ${currentQuestionIndex + 1} / 40`;
+            if (qText) qText.textContent = currentQuestion.question;
+
+            // Render Visual assets (SVGs) if present
+            const visualContainer = document.getElementById('visual-container');
+            const visualIndicator = document.getElementById('visual-indicator');
+            
+            if (currentQuestion.imageType) {
+                if (visualIndicator) {
+                    visualIndicator.innerHTML = `
+                        <span class="text-cyan-400 flex items-center gap-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            රූප සටහන ඇතුලත්ය
+                        </span>
+                    `;
+                }
+                if (visualContainer) {
+                    visualContainer.classList.remove('hidden');
+                    visualContainer.innerHTML = getSVGMarkup(currentQuestion.imageType);
+                }
+            } else {
+                if (visualIndicator) visualIndicator.innerHTML = '';
+                if (visualContainer) {
+                    visualContainer.classList.add('hidden');
+                    visualContainer.innerHTML = '';
+                }
+            }
+
+            // Render Options
+            const optionsContainer = document.getElementById('options-container');
+            if (optionsContainer) {
+                optionsContainer.innerHTML = '';
+
+                const selectedOptionIndex = answers[currentQuestion.id];
+
+                currentQuestion.options.forEach((option, index) => {
+                    const isSelected = selectedOptionIndex === index;
+                    
+                    const button = document.createElement('button');
+                    button.className = `w-full text-left p-4 rounded-xl border transition-all flex items-center justify-between group ${
+                        isSelected 
+                          ? 'bg-gradient-to-r from-cyan-950/40 to-blue-950/40 border-cyan-500 text-white font-semibold shadow-inner' 
+                          : 'bg-slate-950/60 hover:bg-slate-800/50 border-slate-800 text-slate-300'
+                    }`;
+
+                    button.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm ${
+                              isSelected ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-400 group-hover:bg-slate-700'
+                            }">
+                              ${String.fromCharCode(65 + index)}
+                            </span>
+                            <span>${option}</span>
+                        </div>
+                        <div class="w-5 h-5 rounded-full border flex items-center justify-center ${
+                            isSelected ? 'border-cyan-500 bg-cyan-500' : 'border-slate-700'
+                        }">
+                            ${isSelected ? '<div class="w-2 h-2 rounded-full bg-slate-950"></div>' : ''}
+                        </div>
+                    `;
+
+                    button.addEventListener('click', () => {
+                        handleOptionSelect(currentQuestion.id, index);
+                    });
+
+                    optionsContainer.appendChild(button);
+                });
+
+                // Adjust navigation buttons states
+                const backBtn = document.getElementById('btn-back');
+                if (backBtn) backBtn.disabled = currentQuestionIndex === 0;
+
+                const clearBtn = document.getElementById('btn-clear');
+                if (clearBtn) {
+                    if (selectedOptionIndex !== undefined) {
+                        clearBtn.classList.remove('hidden');
+                    } else {
+                        clearBtn.classList.add('hidden');
+                    }
+                }
+
+                const nextBtn = document.getElementById('btn-next');
+                const submitBtn = document.getElementById('btn-submit');
+                if (nextBtn && submitBtn) {
+                    if (currentQuestionIndex < questionsList.length - 1) {
+                        nextBtn.classList.remove('hidden');
+                        submitBtn.classList.add('hidden');
+                    } else {
+                        nextBtn.classList.add('hidden');
+                        submitBtn.classList.remove('hidden');
+                    }
+                }
+            }
+
+            // Sync current item in grid map
+            syncGridMapActiveState();
+        }
+
+        function getSVGMarkup(type) {
+            switch(type) {
+                case "xor_gate":
+                    return `
+                      <div class="p-5 bg-slate-950/90 rounded-2xl border border-slate-800/80 flex flex-col items-center justify-center shadow-inner mx-auto w-full max-w-sm">
+                        <svg viewBox="0 0 100 50" class="w-56 h-28 text-cyan-400 stroke-current fill-none stroke-2">
+                          <line x1="5" y1="15" x2="33" y2="15" />
+                          <line x1="5" y1="35" x2="33" y2="35" />
+                          <path d="M 30,10 A 25,25 0 0,1 30,40 M 35,10 A 25,25 0 0,1 35,40 L 45,40 A 25,25 0 0,0 65,25 A 25,25 0 0,0 45,10 Z" />
+                          <line x1="65" y1="25" x2="90" y2="25" />
+                        </svg>
+                        <span class="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-2">රූප සටහන: තර්ක ද්වාරය (Logic Gate Model)</span>
+                      </div>
+                    `;
+                case "flowchart_decision":
+                    return `
+                      <div class="p-5 bg-slate-950/90 rounded-2xl border border-slate-800/80 flex flex-col items-center justify-center shadow-inner mx-auto w-full max-w-sm">
+                        <svg viewBox="0 0 100 100" class="w-32 h-32 text-cyan-400 stroke-current fill-none stroke-2">
+                          <polygon points="50,15 85,50 50,85 15,50" class="fill-cyan-500/10" />
+                          <text x="50" y="55" text-anchor="middle" class="fill-cyan-400 stroke-none font-mono text-xs font-bold">කොන්දේසිය</text>
+                        </svg>
+                        <span class="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-2">රූප සටහන: ප්‍රවාහ සටහන් හැඩතල (Flowchart Element)</span>
+                      </div>
+                    `;
+                case "star_topology":
+                    return `
+                      <div class="p-5 bg-slate-950/90 rounded-2xl border border-slate-800/80 flex flex-col items-center justify-center shadow-inner mx-auto w-full max-w-sm">
+                        <svg viewBox="0 0 100 100" class="w-36 h-36 text-cyan-400 stroke-current fill-none stroke-2">
+                          <circle cx="50" cy="50" r="8" class="fill-cyan-500/30" />
+                          <text x="50" y="53" text-anchor="middle" class="fill-cyan-300 stroke-none font-sans text-[7px] font-bold">Hub</text>
+                          <circle cx="50" cy="15" r="5" class="fill-slate-900" />
+                          <circle cx="85" cy="40" r="5" class="fill-slate-900" />
+                          <circle cx="70" cy="80" r="5" class="fill-slate-900" />
+                          <circle cx="30" cy="80" r="5" class="fill-slate-900" />
+                          <circle cx="15" cy="40" r="5" class="fill-slate-900" />
+                          <line x1="50" y1="20" x2="50" y2="42" />
+                          <line x1="80" y1="42" x2="57" y2="47" />
+                          <line x1="67" y1="76" x2="54" y2="56" />
+                          <line x1="33" y1="76" x2="46" y2="56" />
+                          <line x1="20" y1="42" x2="43" y2="47" />
+                        </svg>
+                        <span class="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-2">රූප සටහන: සන්නිවේදන ජාල ආකෘතිය (Network topology)</span>
+                      </div>
+                    `;
+
+
+                default:
+                    return '';
+            }
+        }
+
+        function renderGridMap() {
+            const gridMap = document.getElementById('grid-map');
+            if (!gridMap) return;
+            gridMap.innerHTML = '';
+
+            questionsList.forEach((q, idx) => {
+                const isAnswered = answers[q.id] !== undefined;
+                const isCurrent = currentQuestionIndex === idx;
+
+                const cell = document.createElement('button');
+                cell.id = `grid-cell-${idx}`;
+                cell.className = `h-10 text-xs font-bold rounded-lg border transition-all flex items-center justify-center font-mono ${
+                    isCurrent 
+                      ? 'bg-cyan-500 border-cyan-400 text-slate-950' 
+                      : isAnswered 
+                        ? 'bg-cyan-950/50 border-cyan-800 text-cyan-300' 
+                        : 'bg-slate-950 border-slate-800 text-slate-500 hover:border-slate-700'
+                }`;
+                cell.textContent = idx + 1;
+
+                cell.addEventListener('click', () => {
+                    currentQuestionIndex = idx;
+                    renderQuestion();
+                });
+
+                gridMap.appendChild(cell);
+            });
+        }
+
+        function syncGridMapActiveState() {
+            questionsList.forEach((q, idx) => {
+                const cell = document.getElementById(`grid-cell-${idx}`);
+                if (!cell) return;
+                
+                const isAnswered = answers[q.id] !== undefined;
+                const isCurrent = currentQuestionIndex === idx;
+
+                cell.className = `h-10 text-xs font-bold rounded-lg border transition-all flex items-center justify-center font-mono ${
+                    isCurrent 
+                      ? 'bg-cyan-500 border-cyan-400 text-slate-950' 
+                      : isAnswered 
+                        ? 'bg-cyan-950/50 border-cyan-800 text-cyan-300' 
+                        : 'bg-slate-950 border-slate-800 text-slate-500 hover:border-slate-700'
+                }`;
+            });
+        }
+
+        function handleOptionSelect(questionId, optionIndex) {
+            answers[questionId] = optionIndex;
+            renderQuestion();
+            renderGridMap();
+            updateProgress();
+        }
+
+        // --- SUBMISSION ACTIONS ---
+        function calculateScore() {
+            let score = 0;
+            questionsList.forEach((q) => {
+                if (answers[q.id] === q.correctIndex) {
+                    score++;
+                }
+            });
+            return score;
+        }
+
+        async function sendToGoogleSheets(data) {
+            try {
+                await fetch(GOOGLE_SHEETS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                return true;
+            } catch (error) {
+                console.error("Google Sheets Error:", error);
+                return false;
+            }
+        }
+
+        async function handleFinalSubmit() {
+            if (isSubmitting) return;
+            isSubmitting = true;
+            if (quizTimerInterval) clearInterval(quizTimerInterval);
+
+            // Toggle submission UI states
+            const submitBtn = document.getElementById('btn-submit');
+            const submitText = document.getElementById('submit-btn-text');
+            if (submitBtn) submitBtn.disabled = true;
+            if (submitText) submitText.textContent = "සුරකිමින්...";
+
+            const finalScore = calculateScore();
+            const submissionData = {
+                indexNumber: studentDetails.indexNumber,
+                name: studentDetails.name,
+                school: studentDetails.school,
+                grade: studentDetails.grade,
+                score: finalScore,
+                answers: JSON.stringify(answers),
+                totalQuestions: questionsList.length,
+                submittedAt: new Date().toISOString()
+            };
+
+            try {
+                // Submit to Google sheets via App Script URL
+                await sendToGoogleSheets(submissionData);
+
+                // Populate Success Details Screen
+                const fName = document.getElementById('final-name');
+                const fIdx = document.getElementById('final-index');
+                const fSchool = document.getElementById('final-school');
+                const fScore = document.getElementById('final-score');
+
+                if (fName) fName.textContent = studentDetails.name;
+                if (fIdx) fIdx.textContent = studentDetails.indexNumber;
+                if (fSchool) fSchool.textContent = studentDetails.school;
+                if (fScore) fScore.textContent = `${finalScore} / 40`;
+
+                setScreen('submitted');
+                showStatus("පිළිතුරු සාර්ථකව ඉදිරිපත් කරන ලදී!", "success");
+            } catch (error) {
+                console.error("Submission Error:", error);
+                showStatus("පිළිතුරු සුරැකීමේදී ගැටලුවක් මතු විය. නැවත උත්සාහ කරන්න.", "error");
+                if (submitBtn) submitBtn.disabled = false;
+                if (submitText) submitText.textContent = "අවසන් කරන්න (Submit)";
+            } finally {
+                isSubmitting = false;
+            }
+        }
+
+        async function handleAutoSubmit() {
+            showStatus("කාලය අවසන් විය! ඔබේ පිළිතුරු ස්වයංක්‍රීයව ඉදිරිපත් වෙමින් පවතී...", "warning");
+            await handleFinalSubmit();
+        }
+
+        function updateProgress() {
+            const answeredCount = Object.keys(answers).length;
+            const progNum = document.getElementById('progress-numerical');
+            const progBar = document.getElementById('progress-bar-fill');
+            if (progNum) progNum.textContent = `${answeredCount}/40`;
+            if (progBar) progBar.style.width = `${(answeredCount / 40) * 100}%`;
+        }
+    </script>
+</body>
+</html>
